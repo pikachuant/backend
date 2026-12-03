@@ -755,4 +755,4 @@ const doUnSubscribe=asyncHandler(async function(req,res) {
 })
 
 
-export {getWatchHistory,subsciprtionDetails,getCurrentUser,registerUser,loginUser,logoutUser,assignAccessToken,updateAccountDetails,updatePassword,updateAvatarImage,updateCoverImage,doSubscribe,doUnSubscribe}
+export {getWatchHistory,getCurrentUser,registerUser,loginUser,logoutUser,assignAccessToken,updateAccountDetails,updatePassword,updateAvatarImage,updateCoverImage,doSubscribe,doUnSubscribe}
