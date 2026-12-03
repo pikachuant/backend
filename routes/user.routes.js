@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { assignAccessToken, doSubscribe, doUnSubscribe, getCurrentUser, getWatchHistory, loginUser, logoutUser, registerUser, subsciprtionDetails, updateAccountDetails, updateAvatarImage, updateCoverImage, updatePassword } from "../controllers/user.registercontroller.js";
+import { assignAccessToken, doSubscribe, doUnSubscribe, getCurrentUser, getWatchHistory, loginUser, logoutUser, registerUser, updateAccountDetails, updateAvatarImage, updateCoverImage, updatePassword } from "../controllers/user.registercontroller.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import { verifyJWT } from "../middlewares/jwt.middleware.js";
 import { addViews, allUserVideosDetails, deleteVideo, editVideo, findVideoByName, getFeedVideos, getvideoById, videoUploader } from "../controllers/video.controller.js";
@@ -64,11 +64,6 @@ const router=Router()
   router.route("/getuser").post(
     verifyJWT,
     getCurrentUser
-  )
-
-  router.route("/channel/:username").get(
-    verifyJWT,
-    subsciprtionDetails
   )
   
   router.route("/user/watch-history").get(
