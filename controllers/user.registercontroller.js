@@ -476,27 +476,21 @@ import { Subscription } from "../models/subscription.model.js"
       Subscription.countDocuments({ channel: userId, type: "Video" }),
       Subscription.countDocuments({ channel: userId, type: "Tweet" }),
     ]);
+    const user = {
+    ...req.user.toObject(),          // all the user's fields
+    subscribers: { youtube, tweet }, // your new data
+  };
 
    return res
    .status(200)
    .json(new ApiResponse(
       200,
-      req.user,
-      { youtube, tweet },
+      user,
       "User Fetched Sucessfully"
    ))
   })
 
 
-  const SubscriptionDeatils=asyncHandler(async function(req,res) {
-   const userId=req.user?._id
-
-    const [youtube, tweet] = await Promise.all([
-      Subscription.countDocuments({ channel: userId, type: "Video" }),
-      Subscription.countDocuments({ channel: userId, type: "Tweet" }),
-    ]);
-
-  })
 
 //Get Subscribe and Subscription Details
 //   const subsciprtionDetails=asyncHandler(async function (req,res) {
