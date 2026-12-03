@@ -471,114 +471,134 @@ import { Subscription } from "../models/subscription.model.js"
 
   //Get Current user
   const getCurrentUser=asyncHandler(async function(req,res) {
+   const userId=req.user?._id
+    const [youtube, tweet] = await Promise.all([
+      Subscription.countDocuments({ channel: userId, type: "Video" }),
+      Subscription.countDocuments({ channel: userId, type: "Tweet" }),
+    ]);
+
    return res
    .status(200)
    .json(new ApiResponse(
       200,
       req.user,
+      { youtube, tweet },
       "User Fetched Sucessfully"
    ))
   })
 
-  //Get Subscribe and Subscription Details
-  const subsciprtionDetails=asyncHandler(async function (req,res) {
-   const {username}=req.params
 
-   if(!username?.trim()){
-      throw new ApiError(400,"Username Not found")
-   }
+  const SubscriptionDeatils=asyncHandler(async function(req,res) {
+   const userId=req.user?._id
 
-   const channel=await User.aggregate([
-      {
-         $match:{
-            username:username?.trim()
-         }
-      },
-      {  //Findout How many Subscribers Do You have
-         $lookup:{
-            //$lookup = match + fetch related documents from another collection
-            // Match values (localField == foreignField)
-            // Bring full documents from the "from" collection
-            
-            from:"subscriptions",
-            //because you have to findout the user deails in Subscriptions model you expoerted
-            //why subscriptions =>because mongoDb store in lowercase and extra "s" on last
-            
-            localField:"_id",
-            //localField = field from the CURRENT document whose value will be used for matching
-            //What id is this it's joining User._id to foregin feild ID which will be given in 3rd
-            
-            foreignField:"channel",
-            //foreignField always belongs to the from collection here subscription
-            //we are checking how much time my User_id==channel
-            
-            as:"subscribers"
-            //Result will named as subscribers it's a array
-         }
-      },
-      {  //FIndout How many channel/which is user you subscribedTo
-         $lookup:{
-            from:"subscriptions",
-            localField:"_id",
-            foreignField:"subscriber",
-            //Checking Subscred with user id
-            as:"subscribedTo"
-         }
-      },
-      {
-         $addFields:{
-            subscribersCount:{
-               $size:"$subscribers"
-               //Dut to output is Array soowe can count Size
-            },
-            channelSubscribedTo:{
-               $size:"$subscribedTo"
-            },
-            isSubscribed:{
-               $cond:{
-                  if:{$in:[req.user?._id,"$subscribers.subscriber"]},
-                  //cond-condition i am chchinng
-                  //if condition
-                  //in menas the user or the first paramter is in the seond one it rather array/object
-                  //req.user?._id it comes from verifyJWT due to you are loggedin soo you send cookies
-                  then:true,
-                  //if success and found then then sending true yes you are in the list of subscribers
-                  else:false
-                  //if not send false that means Frontend engineer will show "Subscribe" not subscribed
-               }
-            }
-         }
-      },
-      {
-         $project:{
-            fullName: 1,
-            username: 1,
-            subscribersCount: 1,
-            channelSubscribedTo: 1,
-            isSubscribed: 1,
-            avatar: 1,
-            coverImage: 1,
-            email: 1
-         }
-         //Here i am sending this thing from output to use
-         //you can send createdAt to show when the channel is created
-      }
-   ])
+    const [youtube, tweet] = await Promise.all([
+      Subscription.countDocuments({ channel: userId, type: "Video" }),
+      Subscription.countDocuments({ channel: userId, type: "Tweet" }),
+    ]);
 
-   if (!channel?.length) {
-      throw new ApiError(400,"Channel not Found or some error occured")
-   }
-
-   return res
-   .status(200)
-   .json(
-      new ApiResponse(
-         200,
-         channel[0],
-         "fecthed successfully"
-      )
-   )
   })
+
+//Get Subscribe and Subscription Details
+//   const subsciprtionDetails=asyncHandler(async function (req,res) {
+//    const user=req.user
+
+//    if
+
+//    if(!username?.trim()){
+//       throw new ApiError(400,"Username Not found")
+//    }
+
+//    const channel=await User.aggregate([
+//       {
+//          $match:{
+//             username:username?.trim()
+//          }
+//       },
+//       {  //Findout How many Subscribers Do You have
+//          $lookup:{
+//             //$lookup = match + fetch related documents from another collection
+//             // Match values (localField == foreignField)
+//             // Bring full documents from the "from" collection
+            
+//             from:"subscriptions",
+//             //because you have to findout the user deails in Subscriptions model you expoerted
+//             //why subscriptions =>because mongoDb store in lowercase and extra "s" on last
+            
+//             localField:"_id",
+//             //localField = field from the CURRENT document whose value will be used for matching
+//             //What id is this it's joining User._id to foregin feild ID which will be given in 3rd
+            
+//             foreignField:"channel",
+//             //foreignField always belongs to the from collection here subscription
+//             //we are checking how much time my User_id==channel
+            
+//             as:"subscribers"
+//             //Result will named as subscribers it's a array
+//          }
+//       },
+//       {  //FIndout How many channel/which is user you subscribedTo
+//          $lookup:{
+//             from:"subscriptions",
+//             localField:"_id",
+//             foreignField:"subscriber",
+//             //Checking Subscred with user id
+//             as:"subscribedTo"
+//          }
+//       },
+//       {
+//          $addFields:{
+//             subscribersCount:{
+//                $size:"$subscribers"
+//                //Dut to output is Array soowe can count Size
+//             },
+//             channelSubscribedTo:{
+//                $size:"$subscribedTo"
+//             },
+//             isSubscribed:{
+//                $cond:{
+//                   if:{$in:[req.user?._id,"$subscribers.subscriber"]},
+//                   //cond-condition i am chchinng
+//                   //if condition
+//                   //in menas the user or the first paramter is in the seond one it rather array/object
+//                   //req.user?._id it comes from verifyJWT due to you are loggedin soo you send cookies
+//                   then:true,
+//                   //if success and found then then sending true yes you are in the list of subscribers
+//                   else:false
+//                   //if not send false that means Frontend engineer will show "Subscribe" not subscribed
+//                }
+//             }
+//          }
+//       },
+//       {
+//          $project:{
+//             fullName: 1,
+//             username: 1,
+//             subscribersCount: 1,
+//             channelSubscribedTo: 1,
+//             isSubscribed: 1,
+//             avatar: 1,
+//             coverImage: 1,
+//             email: 1
+//          }
+//          //Here i am sending this thing from output to use
+//          //you can send createdAt to show when the channel is created
+//       }
+//    ])
+
+//    if (!channel?.length) {
+//       throw new ApiError(400,"Channel not Found or some error occured")
+//    }
+
+//    return res
+//    .status(200)
+//    .json(
+//       new ApiResponse(
+//          200,
+//          channel[0],
+//          "fecthed successfully"
+//       )
+//    )
+//   })
 
   //Get Watch History 
   const getWatchHistory=asyncHandler(async function(req,res) {
@@ -638,20 +658,36 @@ import { Subscription } from "../models/subscription.model.js"
  const doSubscribe=asyncHandler(async function(req,res) {
    const id=req.user?._id
    const channel=req.params?.channel
+   const {type}=req.body
+   const ALLOWED_TYPES = ["Video", "Tweet"];
 
-   if(!id){
-      throw new ApiError(404,"User is not authicate to do Subscribe")
+   if (!id) {
+      throw new ApiError(401, "User is not authenticated to subscribe");
    }
 
-   if(!channel){
-      throw new ApiError(404,"Channel Id is not There to Subscribe")
+   if (!channel || !mongoose.isValidObjectId(channel)) {
+      throw new ApiError(400, "A valid channel id is required");
+   }
+
+   if (!ALLOWED_TYPES.includes(type)) {
+      throw new ApiError(400, `Type must be one of: ${ALLOWED_TYPES.join(", ")}`);
+   }
+
+   if (id.toString() === channel) {
+      throw new ApiError(400, "You cannot subscribe to yourself");
+   }
+
+   const channelExists = await User.exists({ _id: channel });
+   if (!channelExists) {
+      throw new ApiError(404, "Channel not found");
    }
 
 
    try {
       const subscribed=await Subscription.create({
          subscriber:id,
-         channel
+         channel,
+         type
       })
    
       if(!subscribed){
@@ -682,18 +718,26 @@ import { Subscription } from "../models/subscription.model.js"
 const doUnSubscribe=asyncHandler(async function(req,res) {
    const id=req.user?._id
    const channel=req.params?.channel
+   const { type } = req.body;
+   const ALLOWED_TYPES = ["Video", "Tweet"];
 
-   if(!id){
-      throw new ApiError(400,"User is not Authenticate to Do the task")
+
+   if (!id) {
+      throw new ApiError(401, "User is not authenticated");
    }
 
-   if(!channel){
-      throw new ApiError(404,"Please select a channel to Unsubscribe")
+   if (!channel || !mongoose.isValidObjectId(channel)) {
+      throw new ApiError(400, "A valid channel id is required");
+   }
+
+   if (!ALLOWED_TYPES.includes(type)) {
+      throw new ApiError(400, `Type must be one of: ${ALLOWED_TYPES.join(", ")}`);
    }
 
    const unSubscribed=await Subscription.findOneAndDelete({
       subscriber:id,
-      channel
+      channel,
+      type
    })
 
    if(!unSubscribed){
