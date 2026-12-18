@@ -1,19 +1,20 @@
-import "./env.js"
+import "./env.js";
 import ConnectDB from "./connectdb.js";
-import {app} from "./app.js"
+import { app } from "./app.js";
+import { createServer } from "node:http";
+import { initSocket } from "./socket.js";
 
-
-
-//  import dns from "node:dns/promises"
-//  dns.setServers(["1.1.1.1", "8.8.8.8"])
+const PORT = process.env.PORT || 8000;
 
 ConnectDB()
-.then(()=>{
-    app.listen(process.env.PORT||8000,()=>{
-     console.log(`Backend is running at port:${process.env.PORT}`);
-    })
-})
-.catch((err)=>{
-  console.log("Error is Detected At Database Connection",err)
-})
+  .then(() => {
+    const httpServer = createServer(app);
+    initSocket(httpServer);
 
+    httpServer.listen(PORT, () => {
+      console.log(`Backend is running at port: ${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.log("Startup error:", err);
+  });
